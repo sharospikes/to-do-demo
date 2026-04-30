@@ -1,0 +1,89 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TaskStatus {
+  open
+  completed
+  snoozed
+}
+
+enum TaskEffort {
+  small
+  medium
+  large
+}
+
+enum PriorityLabel {
+  high
+  medium
+  low
+}
+
+enum TaskEventType {
+  created
+  completed
+  priority_overridden
+  snoozed
+}
+
+model User {
+  id        String   @id @default(uuid()) @db.Uuid
+  email     String   @unique
+  name      String?
+  timezone  String   @default("UTC")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  tasks      Task[]
+  taskEvents TaskEvent[]
+
+  @@map("users")
+}
+
+model Task {
+  id             String        @id @default(uuid()) @db.Uuid
+  userId         String        @map("user_id") @db.Uuid
+  title          String
+  category       String        @default("general")
+  notes          String?
+  status         TaskStatus    @default(open)
+  dueAt          DateTime?     @map("due_at")
+  importance     Int?
+  effort         TaskEffort?
+  isPinned       Boolean       @default(false) @map("is_pinned")
+  manualPriority PriorityLabel? @map("manual_priority")
+  priorityScore  Float         @default(0) @map("priority_score")
+  priorityLabel  PriorityLabel @default(medium) @map("priority_label")
+  completedAt    DateTime?     @map("completed_at")
+  snoozedUntil   DateTime?     @map("snoozed_until")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  taskEvents     TaskEvent[]
+
+  @@index([userId, status, priorityScore(sort: Desc)])
+  @@index([userId, dueAt])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([userId, category])
+  @@map("tasks")
+}
+
+model TaskEvent {
+  id        String        @id @default(uuid()) @db.Uuid
+  taskId    String        @map("task_id") @db.Uuid
+  userId    String        @map("user_id") @db.Uuid
+  eventType TaskEventType @map("event_type")
+  metadata  Json?
+  createdAt DateTime      @default(now()) @map("created_at")
+  task      Task          @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([taskId, createdAt(sort: Desc)])
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("task_events")
+}
