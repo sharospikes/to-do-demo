@@ -122,6 +122,7 @@ export default function Home() {
       <div className="row space-between">
         <div>
           <h1>Smart To-Do</h1>
+          <p className="subheader">Hi there</p>
         </div>
         <button className="secondary" onClick={toggleTheme}>
           {theme === "light" ? "Switch to Dark" : "Switch to Light"}

@@ -1,6 +1,6 @@
 :root {
   color-scheme: light;
-  font-family: "Inter", "Segoe UI", Arial, sans-serif;
+  font-family: "Trebuchet MS", "Verdana", "Segoe UI", sans-serif;
   --bg: #fdf7ff;
   --text: #2b2540;
   --muted: #6a6482;
@@ -41,6 +41,13 @@ main {
 
 h1, h2, h3 {
   margin-top: 0;
+}
+
+.subheader {
+  margin-top: -8px;
+  margin-bottom: 0;
+  color: var(--muted);
+  font-weight: 600;
 }
 
 .row {
